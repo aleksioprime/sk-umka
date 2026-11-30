@@ -26,7 +26,7 @@
 папку `checking` в домашний каталог пользователя Raspberry Pi:
 
 ```bash
-cd /путь/к/sk-aisb
+cd /путь/к/sk-umka
 scp -r checking <USER>@<IP_RASPBERRY_PI>:~/
 ```
 

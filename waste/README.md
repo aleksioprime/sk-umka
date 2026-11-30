@@ -85,13 +85,13 @@ python waste/waste_client_pc_test.py --model example.pt
 ПК, ручной тестовый клиент с параметрами:
 
 ```bash
-python waste/waste_client_pc_test.py --host 192.168.1.101 --port 5001 --model waste/AISB_trash_3.0v.pt --conf 0.60 --no-display
+python waste/waste_client_pc_test.py --host 192.168.1.101 --port 5001 --model waste/umka-3.0.pt --conf 0.60 --no-display
 ```
 
 ПК, ручной тестовый клиент без окна:
 
 ```bash
-python waste/waste_client_pc_test.py --host 192.168.0.103 --port 5001 --model AISB_trash_3.0v.pt --conf 0.60 --no-display
+python waste/waste_client_pc_test.py --host 192.168.0.103 --port 5001 --model umka-3.0.pt --conf 0.60 --no-display
 ```
 
 ПК, утилита сохранения кадров:
