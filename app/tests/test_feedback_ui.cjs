@@ -132,6 +132,31 @@ for (const answer of ["yes", "no"]) {
   });
 }
 
+test("hand waiting is visible and clears when the sorter can check the item again", async () => {
+  const ui = setup();
+  const waiting = { state: "idle", controllerState: "IDLE", waitingForHand: true };
+  await ui.poll(waiting);
+  assert.ok(ui.get("idle-screen").classList.contains("active"));
+  assert.ok(!ui.get("waste-screen").classList.contains("active"));
+  assert.equal(ui.get("system-status").textContent, "Уберите руку с площадки");
+  assert.ok(ui.get("status-indicator").classList.contains("waiting-for-hand"));
+
+  await ui.poll({ ...waiting, controllerState: "CANDIDATE", waitingForHand: false });
+  assert.equal(ui.get("system-status").textContent, "Проверяю предмет...");
+  assert.ok(!ui.get("status-indicator").classList.contains("waiting-for-hand"));
+  await ui.poll(waste());
+  assert.ok(ui.get("waste-screen").classList.contains("active"));
+});
+
+test("hand waiting is shown during removal without interrupting an active sort", async () => {
+  const ui = setup();
+  await ui.poll(waste({ waitingForHand: true }));
+  assert.ok(ui.get("waste-screen").classList.contains("active"));
+  await ui.poll(waste({ controllerState: "WAITING_FOR_REMOVAL", waitingForHand: true }));
+  assert.ok(ui.get("idle-screen").classList.contains("active"));
+  assert.equal(ui.get("system-status").textContent, "Уберите руку с площадки");
+});
+
 test("reloading after a recorded answer keeps the question hidden", async () => {
   const ui = setup();
   await ui.poll(waste({ lastAnswer: "yes" }));

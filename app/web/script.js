@@ -8,6 +8,7 @@ const statCount = document.getElementById("stat-count");
 const statWeight = document.getElementById("stat-weight");
 const faceContainer = document.getElementById("face-container");
 const systemStatus = document.getElementById("system-status");
+const statusIndicator = document.getElementById("status-indicator");
 const diagnostics = document.getElementById("diagnostics");
 const exitOverlay = document.getElementById("exit-overlay");
 const exitMessage = document.getElementById("exit-message");
@@ -496,6 +497,8 @@ function updateUI(data) {
   wasteScreen.classList.toggle("no-confirm", autoMode);
   const autoDone = autoMode && data.state === "waste" && dismissedEventId === data.eventId;
   const finishing = data.state === "waste" && (Boolean(answer) || autoDone);
+  const waitingForHand = Boolean(data.waitingForHand) &&
+    data.controllerState !== "SORTING" && !data.manualCapture;
   statCount.textContent = data.totalCount ?? 0;
   statWeight.textContent = data.totalWeight ?? 0;
   const cameraText = data.camera?.ok
@@ -516,16 +519,22 @@ function updateUI(data) {
     SORTING: "Сортирую предмет...",
     WAITING_FOR_REMOVAL: "Уберите предмет с площадки",
   };
-  systemStatus.textContent =
+  const statusText =
     data.manualCapture ? "Ручной сбор датасета" :
+    waitingForHand ? "Уберите руку с площадки" :
     finishing ? "Завершаю сортировку…" :
       statuses[data.controllerState] || "Система запущена";
+  if (systemStatus.textContent !== statusText) systemStatus.textContent = statusText;
+  statusIndicator.classList.toggle("waiting-for-hand", waitingForHand);
   document.querySelectorAll(".btn[data-answer]").forEach((btn) => {
     btn.disabled = answerPending || Boolean(answer);
   });
 
   if (data.manualCapture) {
     showIdle(data);
+  } else if (waitingForHand) {
+    showIdle(data);
+    if (idleAnimationTimer) clearTimeout(idleAnimationTimer);
   } else if (finishing) {
     // Меняем только экран: сервер продолжает ждать завершения механики
     // и подтверждённого освобождения площадки перед следующим сбросом.

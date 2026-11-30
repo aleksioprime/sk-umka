@@ -44,6 +44,48 @@ class SortingControllerTests(unittest.TestCase):
             self.assertIsNone(self.controller.observe(detected()))
         self.assertEqual(self.controller.state, self.controller.WAITING_FOR_REMOVAL)
 
+    def test_hand_pauses_sorting_and_requires_new_stable_detections(self):
+        self.controller.observe(detected())
+        self.controller.observe(detected())
+        self.assertIsNone(self.controller.observe(detected(), hand_present=True))
+        self.assertTrue(self.controller.waiting_for_hand)
+        self.assertEqual(self.controller.candidate_count, 0)
+
+        # Два кадра без руки недостаточны. Возврат руки обнуляет счётчик.
+        for _ in range(2):
+            self.assertIsNone(self.controller.observe(detected()))
+            self.assertTrue(self.controller.waiting_for_hand)
+        self.assertIsNone(self.controller.observe(detected(), hand_present=True))
+        for _ in range(2):
+            self.assertIsNone(self.controller.observe(detected("plastic")))
+            self.assertTrue(self.controller.waiting_for_hand)
+
+        self.assertIsNone(self.controller.observe(detected("plastic")))
+        self.assertFalse(self.controller.waiting_for_hand)
+        self.assertEqual(self.controller.candidate_count, 1)
+        self.assertIsNone(self.controller.observe(detected("plastic")))
+        request = self.controller.observe(detected("plastic"))
+        self.assertEqual(request.section, "section_2")
+
+    def test_hand_does_not_count_as_empty_platform_after_sorting(self):
+        for _ in range(3):
+            self.controller.observe(detected())
+        self.controller.sorting_finished()
+        self.controller.observe(None)
+        for _ in range(4):
+            self.assertIsNone(self.controller.observe(None, hand_present=True))
+        self.assertEqual(self.controller.state, self.controller.WAITING_FOR_REMOVAL)
+        self.assertEqual(self.controller.clear_count, 0)
+
+        # Пока предмет на площадке, повторной сортировки быть не должно.
+        for _ in range(4):
+            self.assertIsNone(self.controller.observe(detected()))
+        self.assertFalse(self.controller.waiting_for_hand)
+        self.assertEqual(self.controller.state, self.controller.WAITING_FOR_REMOVAL)
+        self.controller.observe(None)
+        self.controller.observe(None)
+        self.assertEqual(self.controller.state, self.controller.IDLE)
+
     def test_unlocks_only_after_consecutive_clear_frames(self):
         for _ in range(3):
             self.controller.observe(detected())

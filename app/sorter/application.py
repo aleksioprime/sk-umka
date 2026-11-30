@@ -398,7 +398,8 @@ class UmkaApplication:
             self.preview.publish(frame, area, None)
             self.state.show_detection(None)
             return
-        detection = self.models.detector.detect(cropped)
+        detections = self.models.detector.detect(cropped)
+        detection = detections.object_detection
         rejected = None
         difference = None
         if detection is not None:
@@ -425,8 +426,11 @@ class UmkaApplication:
             # Моторами управляет страница настроек: решения не принимаются.
             return
         previous_state = self.controller.state
-        request = self.controller.observe(detection)
-        self.state.update(controllerState=self.controller.state)
+        request = self.controller.observe(detection, hand_present=detections.hand_present)
+        self.state.update(
+            controllerState=self.controller.state,
+            waitingForHand=self.controller.waiting_for_hand,
+        )
         if (
             previous_state == self.controller.WAITING_FOR_REMOVAL
             and self.controller.state == self.controller.IDLE

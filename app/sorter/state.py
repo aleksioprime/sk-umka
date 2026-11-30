@@ -19,6 +19,7 @@ class StateStore:
         self._state = {
             "state": "idle",
             "controllerState": "IDLE",
+            "waitingForHand": False,
             "type": None,
             "name": None,
             "section": None,

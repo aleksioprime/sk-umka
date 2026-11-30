@@ -32,11 +32,25 @@ class SortingController:
         self.candidate: str | None = None
         self.candidate_count = 0
         self.clear_count = 0
+        self.waiting_for_hand = False
+        self.hand_clear_count = 0
         self._lock = threading.Lock()
 
-    def observe(self, detection: Detection | None) -> SortRequest | None:
+    def observe(self, detection: Detection | None, *, hand_present: bool = False) -> SortRequest | None:
         """Обработать очередной результат зрения и, если он устойчив, дать команду."""
         with self._lock:
+            if hand_present:
+                self.waiting_for_hand = True
+                self.hand_clear_count = 0
+                self.clear_count = 0
+                if self.state == self.CANDIDATE:
+                    self._reset()
+                return None
+            if self.waiting_for_hand:
+                self.hand_clear_count += 1
+                if self.hand_clear_count < self.stable_frames:
+                    return None
+                self.waiting_for_hand = False
             return self._observe(detection)
 
     def _observe(self, detection: Detection | None) -> SortRequest | None:

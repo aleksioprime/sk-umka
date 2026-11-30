@@ -17,6 +17,14 @@ class Detection:
 
 
 @dataclass(frozen=True)
+class FrameDetections:
+    """Результаты распознавания одного кадра для автомата сортировки."""
+
+    object_detection: Detection | None = None
+    hand_present: bool = False
+
+
+@dataclass(frozen=True)
 class SortRequest:
     """Подтверждённое решение, которое нужно передать механизму сортировки."""
 

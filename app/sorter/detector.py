@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 
-from .models import Detection
+from .models import Detection, FrameDetections
 
 
 LOG = logging.getLogger(__name__)
@@ -28,11 +28,11 @@ class YoloDetector:
         if not useful:
             raise ValueError("В модели нет классов мусора после исключения ignored_classes")
 
-    def detect(self, frame) -> Detection | None:
-        """Вернуть лучший подходящий объект кадра или ``None``.
+    def detect(self, frame) -> FrameDetections:
+        """Вернуть лучший предмет и отдельно отметить обнаружение руки.
 
-        ``empty`` и ``hand`` отбрасываются, маленькие рамки считаются шумом,
-        неизвестный модели приложения класс направляется в несортируемые.
+        ``hand`` учитывается даже с маленькой рамкой. ``empty`` и маленькие
+        рамки предметов пропускаются, остальные классы сопоставляются с секциями.
         Приоритет имеет уверенность YOLO, площадь служит вторичным критерием.
         """
         result = self.model.predict(
@@ -41,13 +41,17 @@ class YoloDetector:
             conf=self.config.confidence,
             verbose=False,
         )[0]
-        candidates = []
         if result.boxes is None:
-            return None
+            return FrameDetections()
+        candidates = []
+        hand_present = False
         for box in result.boxes:
             class_id = int(box.cls[0])
             raw_name = str(result.names[class_id])
             class_name = self.config.normalize_class(raw_name)
+            if class_name == "hand":
+                hand_present = True
+                continue
             if class_name in self.config.ignored_classes:
                 continue
             x1, y1, x2, y2 = map(int, box.xyxy[0].cpu().tolist())
@@ -65,6 +69,5 @@ class YoloDetector:
                 box=(x1, y1, x2, y2),
                 class_id=class_id,
             ))
-        if not candidates:
-            return None
-        return max(candidates, key=lambda item: (item.confidence, item.area))
+        best = max(candidates, key=lambda item: (item.confidence, item.area), default=None)
+        return FrameDetections(object_detection=best, hand_present=hand_present)
