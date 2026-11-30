@@ -11,6 +11,10 @@ from .detector import YoloDetector
 
 
 LOG = logging.getLogger(__name__)
+LEGACY_BUNDLED_VERSIONS = {
+    "3.0v.pt": "bundled/umka-3.0.pt",
+    "3.1bv.pt": "bundled/umka-3.1b.pt",
+}
 
 
 class ModelMenu:
@@ -48,6 +52,11 @@ class ModelMenu:
                 LOG.warning("Не удалось прочитать выбор модели: %s", exc)
                 saved = {}
         selected = saved.get("active", "default") if restore else "default"
+        # Старые идентификаторы комплектных моделей заканчивались на _trash_<версия>.
+        if isinstance(selected, str) and selected.startswith("bundled/"):
+            _, separator, version = selected.rpartition("_trash_")
+            if separator:
+                selected = LEGACY_BUNDLED_VERSIONS.get(version, selected)
         try:
             self.select(selected)
         except Exception:
