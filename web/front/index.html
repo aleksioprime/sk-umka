@@ -5,13 +5,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>UMKA - мониторинг</title>
+  <link rel="icon" type="image/png" href="/app-logo.png">
   <style>
     :root { --bg: #062f2f; --card: #0a3d3b; --line: rgba(45, 212, 191, .25); --accent: #2dd4bf;
             --text: #e6fffa; --muted: #9fbfbf; --ok: #22c55e; --off: #ef4444; }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--bg); color: var(--text); font-family: sans-serif; }
     header { padding: 16px; border-bottom: 1px solid var(--line); display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
-    h1 { margin: 0; font-size: 22px; }
+    h1 { margin: 0; font-size: 22px; display: flex; align-items: center; gap: 10px; }
     main { max-width: 1100px; margin: 0 auto; padding: 16px; }
     .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 10px; margin-bottom: 16px; }
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
@@ -119,7 +120,7 @@
 
 <body>
   <header id="site-header">
-    <h1>UMKA - сеть умных мусорок</h1>
+    <h1><img src="/app-logo.png" alt="" width="32" height="32">UMKA - сеть умных мусорок</h1>
     <span class="muted" id="updated"></span>
     <button class="logout" id="logout" hidden>Выйти</button>
   </header>
